@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Globe } from "lucide-react";
 import { useState } from "react";
 import Image from "next/image";
+import EventAnnouncement from "./EventAnnouncement";
 
 const ConcentricSun = ({ className }: { className?: string }) => (
   <div className={`flex justify-center ${className}`}>
@@ -242,8 +243,11 @@ export default function HeroSection() {
   return (
     <section
       id="home"
-      className="relative w-full h-[100svh] overflow-hidden flex flex-col items-center pt-24 sm:pt-28 md:pt-36 lg:pt-40"
+      className="relative w-full h-[100svh] overflow-hidden flex flex-col items-center pt-[60px] sm:pt-[82px]"
     >
+      <div className="relative z-[70] mb-4 w-full shrink-0">
+        <EventAnnouncement />
+      </div>
       <motion.div
         style={{ y: textY }}
         className="relative z-[70] flex flex-col items-center text-center px-6"
