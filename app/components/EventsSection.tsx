@@ -204,11 +204,10 @@ export default function EventsSection() {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${
-                activeCategory === cat
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all ${activeCategory === cat
                   ? "bg-gray-900 text-white shadow-sm"
                   : "bg-white text-gray-700 border border-gray-200 hover:border-gray-400"
-              }`}
+                }`}
             >
               {cat}
             </button>
@@ -270,9 +269,8 @@ export default function EventsSection() {
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <span
-                      className={`inline-block px-3 py-1 text-xs font-bold text-white rounded-full ${
-                        event.tagColor || "bg-[#0f9d58]"
-                      }`}
+                      className={`inline-block px-3 py-1 text-xs font-bold text-white rounded-full ${event.tagColor || "bg-[#0f9d58]"
+                        }`}
                     >
                       {event.tag || (event.tags && event.tags[0]) || "Event"}
                     </span>
@@ -335,11 +333,10 @@ export default function EventsSection() {
                     <button
                       type="button"
                       onClick={(e) => toggleRsvp(event.slug, e)}
-                      className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 border-2 ${
-                        isRsvpd
+                      className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 border-2 ${isRsvpd
                           ? "bg-green-50 border-[#0f9d58] text-[#0f9d58]"
                           : "bg-gray-900 border-gray-900 text-white hover:bg-gray-800"
-                      }`}
+                        }`}
                     >
                       {isRsvpd ? (
                         <>

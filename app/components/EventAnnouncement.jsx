@@ -1,6 +1,5 @@
 "use client";
 
-import Script from "next/script";
 import { useRef } from "react";
 
 const EVENT_URL = "https://luma.com/event/evt-WKX91dJYnrq9y8r";
@@ -38,18 +37,15 @@ export default function EventAnnouncement() {
   }
 
   return (
-    <>
-      <aside
+    <aside
         ref={stripRef}
         onPointerMove={handlePointerMove}
         className="group relative z-[60] w-full rounded-none overflow-hidden border-y border-[#fbb03b]/25 bg-[#fffdf5] text-[#202124]"
         aria-label="Upcoming event announcement"
       >
         <a
-          className="relative z-0 group luma-checkout--button flex min-h-[46px] items-center !rounded-none overflow-hidden !bg-[#111827] !text-white transition-colors duration-300 ease-out hover:!bg-[#1f2937] focus-visible:!bg-[#1f2937] no-underline outline-offset-[-3px] sm:min-h-[50px]"
+          className="relative z-0 group flex min-h-[46px] items-center !rounded-none overflow-hidden !bg-[#111827] !text-white transition-colors duration-300 ease-out hover:!bg-[#1f2937] focus-visible:!bg-[#1f2937] no-underline outline-offset-[-3px] sm:min-h-[50px]"
           href={EVENT_URL}
-          data-luma-action="checkout"
-          data-luma-event-id="evt-WKX91dJYnrq9y8r"
           aria-label="Upcoming event. Registrations open. Join GDGC. Register in TLE and Chill."
         >
           <span
@@ -63,11 +59,5 @@ export default function EventAnnouncement() {
           </span>
         </a>
       </aside>
-      <Script
-        id="luma-checkout"
-        src="https://embed.lu.ma/checkout-button.js"
-        strategy="afterInteractive"
-      />
-    </>
   );
 }
