@@ -200,6 +200,195 @@ export function renderFrostBackdrop(canvas: HTMLCanvasElement) {
   }
 }
 
+interface SnowFlake {
+  x: number;
+  y: number;
+  r: number;
+  vy: number;
+  driftBase: number;
+  swayAmp1: number;
+  swayFreq1: number;
+  swayPhase1: number;
+  swayAmp2: number;
+  swayFreq2: number;
+  swayPhase2: number;
+  opacity: number;
+  isCrystal: boolean;
+  angle: number;
+  vAngle: number;
+}
+
+/**
+ * Starts a slow, organic, non-repetitive snowfall canvas animation behind the page UI.
+ * Respects `prefers-reduced-motion` (falls back to static frost) and pauses when hidden.
+ */
+export function startSnowfallBackdrop(canvas: HTMLCanvasElement): () => void {
+  const g = canvas.getContext("2d");
+  if (!g) return () => {};
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (reducedMotion.matches) {
+    renderFrostBackdrop(canvas);
+    return () => {};
+  }
+
+  let w = window.innerWidth;
+  let h = window.innerHeight;
+  let dpr = Math.min(2, window.devicePixelRatio || 1);
+  let rafId = 0;
+  let lastTime = performance.now();
+  let elapsed = 0;
+  let active = true;
+
+  const randomBetween = (min: number, max: number) =>
+    min + Math.random() * (max - min);
+
+  const createFlake = (scatterY: boolean): SnowFlake => {
+    const depth = Math.random(); // 0 = far/tiny/slow, 1 = closer/larger/faster
+    const isCrystal = depth > 0.88 && Math.random() < 0.35;
+    return {
+      x: Math.random() * (w + 80) - 40,
+      y: scatterY ? Math.random() * (h + 40) - 20 : -randomBetween(8, 36),
+      r: isCrystal
+        ? randomBetween(6, 13)
+        : 0.9 + depth * depth * 3.1,
+      vy: 11 + depth * 28 + randomBetween(-2, 3),
+      driftBase: randomBetween(-5, 5),
+      swayAmp1: randomBetween(8, 26) * (0.5 + depth * 0.7),
+      swayFreq1: randomBetween(0.28, 0.75),
+      swayPhase1: Math.random() * Math.PI * 2,
+      swayAmp2: randomBetween(3, 12),
+      swayFreq2: randomBetween(0.75, 1.55),
+      swayPhase2: Math.random() * Math.PI * 2,
+      opacity: isCrystal
+        ? randomBetween(0.45, 0.82)
+        : 0.28 + depth * 0.54 + randomBetween(-0.08, 0.08),
+      isCrystal,
+      angle: Math.random() * Math.PI * 2,
+      vAngle: randomBetween(-0.32, 0.32),
+    };
+  };
+
+  let flakes: SnowFlake[] = [];
+
+  const getStaticMarks = (): Array<[number, number, number, number]> =>
+    w <= 920
+      ? [
+          [0.025, 0.36, 47, 0.76],
+          [0.92, 0.25, 27, 0.92],
+          [0.94, 0.63, 53, 0.88],
+          [0.03, 0.73, 18, 0.9],
+        ]
+      : [
+          [0.017, 0.225, 54, 0.84],
+          [0.539, 0.168, 28, 0.82],
+          [0.532, 0.545, 51, 0.9],
+          [0.98, 0.284, 77, 0.8],
+          [0.951, 0.535, 24, 0.94],
+          [0.468, 0.906, 25, 0.88],
+          [0.056, 0.791, 38, 0.9],
+        ];
+
+  const resize = () => {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const targetCount = w > 920 ? 105 : 46;
+    if (flakes.length === 0) {
+      flakes = Array.from({ length: targetCount }, () => createFlake(true));
+    } else if (flakes.length < targetCount) {
+      while (flakes.length < targetCount) flakes.push(createFlake(true));
+    } else if (flakes.length > targetCount) {
+      flakes.length = targetCount;
+    }
+  };
+
+  resize();
+
+  const drawFrame = (now: number) => {
+    if (!active) return;
+
+    if (document.hidden) {
+      lastTime = now;
+      rafId = requestAnimationFrame(drawFrame);
+      return;
+    }
+
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+    elapsed += dt;
+
+    g.clearRect(0, 0, w, h);
+
+    // Keep the delicate edge frost crystals anchored in place
+    const staticMarks = getStaticMarks();
+    staticMarks.forEach(([px, py, r, opacity], idx) => {
+      drawSnowflake(
+        g,
+        w * px,
+        h * py,
+        r * (w < 1100 ? 0.82 : 1),
+        opacity,
+        colors.white,
+        idx * 1.32 + 0.22
+      );
+    });
+
+    // Slowly shifting valley breeze so motion feels natural and never loops
+    const globalWind =
+      Math.sin(elapsed * 0.13) * 6.5 + Math.sin(elapsed * 0.047) * 4.5;
+
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      const sway =
+        Math.sin(elapsed * f.swayFreq1 + f.swayPhase1) * f.swayAmp1 +
+        Math.sin(elapsed * f.swayFreq2 + f.swayPhase2) * f.swayAmp2;
+
+      f.y += f.vy * dt;
+      f.x += (globalWind + f.driftBase) * dt;
+      const drawX = f.x + sway;
+
+      // Softly fade near top & bottom borders
+      let edgeFade = 1;
+      if (f.y < 36) edgeFade = Math.max(0, (f.y + 12) / 48);
+      else if (f.y > h - 60) edgeFade = Math.max(0, (h - f.y) / 60);
+
+      const alpha = Math.max(0, Math.min(1, f.opacity * edgeFade));
+
+      if (f.isCrystal) {
+        f.angle += f.vAngle * dt;
+        drawSnowflake(g, drawX, f.y, f.r, alpha, colors.white, f.angle);
+      } else {
+        dot(g, drawX, f.y, f.r, `rgba(255,255,255,${alpha.toFixed(3)})`);
+      }
+
+      // Respawn with fresh randomized parameters so patterns never repeat
+      if (f.y > h + 24) {
+        flakes[i] = createFlake(false);
+      } else if (f.x < -70) {
+        f.x = w + 50;
+      } else if (f.x > w + 70) {
+        f.x = -50;
+      }
+    }
+
+    rafId = requestAnimationFrame(drawFrame);
+  };
+
+  rafId = requestAnimationFrame(drawFrame);
+  window.addEventListener("resize", resize);
+
+  return () => {
+    active = false;
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", resize);
+  };
+}
+
 /**
  * Loads an image element cleanly and waits for decode.
  */
