@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Home, Info, Users, Image, Calendar, BookOpen, Trophy } from "lucide-react";
+import { Home, Info, Users, Image, Calendar, BookOpen, Trophy, IdCard } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 
 const navLinks = [
@@ -107,10 +107,14 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, [pathname]);
 
+  if (pathname?.startsWith("/tle-and-chill/badge")) {
+    return null;
+  }
+
   return (
     <nav
       aria-label="Main Navigation"
-      className="fixed left-1/2 top-3 z-[90] w-max max-w-[96%] -translate-x-1/2 px-1 transition-[top] duration-300 sm:top-5 sm:max-w-fit sm:px-2"
+      className="fixed left-1/2 top-3 z-[90] flex w-max max-w-[96%] -translate-x-1/2 items-center gap-2 px-1 transition-[top] duration-300 sm:top-5 sm:block sm:max-w-fit sm:px-2"
     >
       <div
         className={`relative flex items-center justify-between gap-1 sm:gap-1.5 rounded-full border p-1 sm:p-1.5 backdrop-blur-md transition-all duration-300 ${
@@ -178,6 +182,19 @@ export default function Navbar() {
           <ThemeToggle />
         </div>
       </div>
+
+      <Link
+        href="/tle-and-chill/badge"
+        aria-label="Make my badge"
+        title="Make my badge"
+        className={`group flex h-9 w-9 shrink-0 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:absolute sm:left-full sm:top-1/2 sm:ml-2.5 sm:h-11 sm:w-11 sm:-translate-y-1/2 ${
+          scrolled
+            ? "border-gray-200/90 bg-white/95 text-gray-900 shadow-md hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900/95 dark:text-gray-100 dark:shadow-black/50 dark:hover:bg-gray-800"
+            : "border-gray-200/60 bg-white/85 text-gray-900 shadow-sm hover:bg-white dark:border-gray-800/80 dark:bg-gray-900/85 dark:text-gray-100 dark:hover:bg-gray-800"
+        }`}
+      >
+        <IdCard size={18} strokeWidth={1.9} className="sm:h-5 sm:w-5" aria-hidden="true" />
+      </Link>
     </nav>
   );
 }
