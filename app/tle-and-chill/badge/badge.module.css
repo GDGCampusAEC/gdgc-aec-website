@@ -47,7 +47,7 @@
   box-sizing: border-box;
 }
 
-.root :focus-visible {
+:where(.root) :where(:focus-visible) {
   outline: 3px solid #095fd8;
   outline-offset: 4px;
 }
@@ -500,6 +500,12 @@
   color: var(--tle-navy);
 }
 
+.input:focus,
+.input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 .input::placeholder {
   color: #667e96;
   font-weight: 400;
@@ -636,9 +642,25 @@
 .pass {
   width: min(87%, 438px);
   position: relative;
+  perspective: 1200px;
   transform: rotate(3deg);
   transform-origin: 50% 4%;
   animation: arrive 1.3s var(--tle-smooth);
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+.passInteractive,
+.passInteractive .badgeCanvas {
+  cursor: grab;
+  touch-action: none;
+}
+
+.passInteractive:active,
+.passDragging,
+.passDragging .badgeCanvas {
+  cursor: grabbing;
 }
 
 @keyframes arrive {
@@ -671,6 +693,28 @@
     0 3px 1px #5d83ae80, inset 0 0 0 3px #ffffff6b,
     inset 0 -3px 4px #82afd2b3;
   transition: box-shadow 0.3s;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  will-change: transform;
+}
+
+.caseFlip {
+  animation: cardRotaryFlip 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cardRotaryFlip {
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+  58% {
+    transform: rotateY(369deg) scale(1.014);
+  }
+  80% {
+    transform: rotateY(357deg) scale(1.003);
+  }
+  100% {
+    transform: rotateY(360deg) scale(1);
+  }
 }
 
 .badgeCanvas {
@@ -686,10 +730,11 @@
 
 .strap {
   position: absolute;
-  height: 110vh;
+  height: 150vh;
   width: 15.7%;
   bottom: 101%;
   left: 42.15%;
+  transform-origin: 50% 100%;
   background: repeating-linear-gradient(40deg, #fff1 0 1px, transparent 1px 2px),
     repeating-linear-gradient(-40deg, #0001 0 1px, transparent 1px 2px),
     linear-gradient(
